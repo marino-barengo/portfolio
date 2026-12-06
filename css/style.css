@@ -842,6 +842,16 @@ html{
         height: auto;
         object-position: 50% 50% !important;   /* nothing is cropped, so no shifting either (Cancerous) */
     }
+    /* "crop-sides" (Tout Bouge): the picture inside the file is as wide as the screen, the black bars
+       stick out left and right and are cut off. The video stays in the flow, so the box gets its height */
+    .image-1.crop-sides video{
+        position: relative;
+        left: 50%;
+        top: auto;
+        width: calc(100vw * 16 / 9 / var(--pic, 1.5));
+        height: auto;
+        transform: translateX(-50%);
+    }
 }
 
 /* ---------- RAGDOLL (about page, js/doll.js) ---------- */
@@ -1159,6 +1169,19 @@ html{
 .gallery .same-shape{
     aspect-ratio: 3 / 4;
     height: auto;
+}
+
+/* TALL: a wide picture cut to an upright shape, 2 of 6 columns, centred (trafficjam.html):
+   <img class="tall" style="--shape: 2 / 3; --focus: 77%" ...>
+     --shape = width / height of the cut (2 / 3 = upright)
+     --focus = which part of the width stays (0% = left edge, 50% = middle, 100% = right edge) */
+.gallery .tall{
+    grid-column: 3 / 5;
+    width: 100%;
+    max-height: none;
+    aspect-ratio: var(--shape, 2 / 3);
+    object-fit: cover;
+    object-position: var(--focus, 50%) 50%;
 }
 
 /* grey stand-in for an image that isn't there yet */
@@ -1997,7 +2020,8 @@ html.title-arrive .nav .swap-new{
     .gallery .single,
     .gallery .full,
     .gallery .half,
-    .gallery .third{
+    .gallery .third,
+    .gallery .tall{
         grid-column: 1 / -1;
         grid-area: auto;
     }
