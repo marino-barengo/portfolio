@@ -323,7 +323,6 @@
     }
     const SMALL_MAX_H = 1.5; // a small box is never taller than this (75px on a wide screen) - very tall pictures get narrower instead
     buildPath();
-    const TOTAL = 100;          // how many frames the gallery has in total
 
     // IMAGES: which frame shows which picture, and which page it opens when clicked.
     //   frame number: { src: image file, link: project page, text: first caption line, textDe: German }
@@ -335,7 +334,7 @@
     //   an image can also have its own "category", "categoryDe", "format" and "year":
     //   they replace the project's facts (and there's no glitch, also without a "text")
     // "textDe" is the German version of "text" (shown when DE is chosen top right).
-    // Every frame that is NOT listed here stays a coloured box.
+    // The frame numbers only matter with SHUFFLE off (below) - they just have to be different from each other.
     // Frame 0 is the one in the big preview when the page opens.
     // RULE: an image that is not on any project page belongs to ?#@!+/ (link: 'experimental.html')
     // and gets the label EXPERIMENT.
@@ -471,11 +470,14 @@
         pictures.push(pick);
         left.splice(left.indexOf(pick), 1);
       }
-      // spread them evenly over the frames, starting with frame 0 (the first big preview)
+      // one after the other, starting with frame 0 (the first big preview) - no empty frames in between
       Object.keys(IMAGES).forEach((frame) => delete IMAGES[frame]);
-      const spacing = TOTAL / pictures.length;
-      pictures.forEach((picture, i) => (IMAGES[Math.floor(i * spacing)] = picture));
+      pictures.forEach((picture, i) => (IMAGES[i] = picture));
     }
+    // TOTAL: how many frames the gallery has = exactly as many as there are pictures (no coloured placeholder boxes).
+    // Add a picture to IMAGES and the gallery gets one frame longer by itself.
+    // (SHUFFLE false: up to the highest frame number used - unused numbers in between stay coloured boxes)
+    const TOTAL = SHUFFLE ? Object.keys(IMAGES).length : Math.max(...Object.keys(IMAGES).map(Number)) + 1;
 
     // PROJECT_INFO: name, year, category and format of each project, for the caption.
     // format: width × height in mm ("×" is the real multiplication sign) - leave it out until you know it.
