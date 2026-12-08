@@ -15,8 +15,9 @@ const DOLL = {
   SLIM_START_X: 0.5,  // ... and falls in here
   PHONE_FLOOR: 46,    // phone: px the floor is above the page's end (SOUND / MUTE and EN / DE sit there)
   PHONE_ROOM: 60,     // slim: px of free space between the text and the doll
-  GRAVITY: 3200,      // how strongly it falls (0 = it floats)
-  AIR: 0.9995,        // how much speed the whole body keeps in the air (1 = all)
+  GRAVITY: 5500,      // how strongly it falls (0 = it floats) - the longer it falls, the faster it gets
+  AIR: 0.9999,        // how much speed the whole body keeps in the air (1 = all, lower = it floats down more)
+  TOP_SPEED: 55,      // fastest it can ever get (units per step, 120 steps a second) - too high and it can tear apart on impact
   SPIN: 0.982,        // how much of its SPINNING and flailing it keeps (1 = spins forever, lower = calms down sooner)
   HELD: 0.985,        // the same while it's held: how long it keeps swinging
   BOUNCE: 0.18,       // how much speed it keeps when it hits an edge (0 = none, 1 = all)
@@ -520,7 +521,7 @@ function makeDoll(framed = false) {
   }
 
   // ---------- ONE STEP ----------
-  const DT = 1 / 120, MAX_SPEED = 30;   // units per step: never faster (nothing can fly apart)
+  const DT = 1 / 120, MAX_SPEED = DOLL.TOP_SPEED;   // units per step: never faster (nothing can fly apart)
   function step() {
     unflip();
     tryToStand();
