@@ -741,9 +741,10 @@
     // TOUCH (phones / tablets): drag up and down - the boxes follow your finger,
     // a quick flick carries on a little. When you let go, every box lands in a grid cell.
     const FLICK = 8;   // how far a flick carries on (higher = further)
-    // SPEED LIMIT: the finger can never get more than TOUCH_LIMIT frames ahead of where the gallery is,
-    // so even a hard swipe stays slow (1.5 = about 5 pictures per second, lower = slower)
-    const TOUCH_LIMIT = 1.5;
+    // SPEED LIMIT: the finger can never get more than TOUCH_LIMIT frames ahead of where the gallery is
+    // (1.5 = about 5 pictures per second, 4 = about 14, lower = slower)
+    const TOUCH_LIMIT = 4;
+    const FLICK_LIMIT = 10;  // ... a flick (letting go while moving) may carry on this many frames ahead (higher = flicks go further)
     const PHONE_TOUCH_LIMIT = 1;   // ... on a phone
     // PHONE: how far the finger moves for one picture (px). Higher = calmer - the big picture
     // fills the whole width, so a small drag must not swap it already.
@@ -771,7 +772,7 @@
     addEventListener('touchend', () => {
       if (!touch) return;
       const flick = performance.now() - touch.lastTime < 80 ? touch.speed * FLICK : 0;
-      target = limit(Math.round(touchLimit(target + flick)));
+      target = limit(Math.round(Math.max(current - FLICK_LIMIT, Math.min(current + FLICK_LIMIT, target + flick))));
       touch = null;
     }, { passive: true });
 
