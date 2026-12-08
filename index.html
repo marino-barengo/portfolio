@@ -187,6 +187,8 @@
     const L_MIN_HEIGHT = 12; // shortest the upright line gets, in cells (a normal desktop screen)
     const L_BOTTOM_GAP = 3;  // rows left free below the bottom line (towards the screen's bottom edge)
     const PHONE_TOGGLES = 60; // phones: px kept free below the L at least (SOUND / MUTE and EN / DE sit there)
+    const PHONE_SHORTER = 2;  // phones: the bottom line of the L is this many cells shorter (2 = one box less),
+                              // so the big preview gets that much wider (0 = same as a wide screen)
     const L_WIDTH = 12;  // length of the bottom line, in cells (on a wide screen - see STRAIGHT below)
     const L_GAP = 2;     // distance from one box to the next, in cells (2 = one empty cell between)
 
@@ -251,12 +253,13 @@
       if (isPhone()) return buildPhonePath();
       // how straight: 0 = the full L (wide screen) ... 1 = a straight line down (phone)
       const straight = PHONE_LAYOUT ? Math.max(0, Math.min(1, (STRAIGHT_FROM - innerWidth) / (STRAIGHT_FROM - STRAIGHT_AT))) : 0;
-      const width = Math.round((L_WIDTH * (1 - straight)) / L_GAP) * L_GAP;   // bottom line, a multiple of L_GAP
+      const shorter = !PHONE_LAYOUT && innerWidth <= STRAIGHT_AT ? PHONE_SHORTER : 0;
+      const width = Math.round((L_WIDTH * (1 - straight) - shorter) / L_GAP) * L_GAP;   // bottom line, a multiple of L_GAP
       lRight = L_LEFT + width;
       PREVIEW_LEFT = lRight + 1 + PREVIEW_GAP;
       PREVIEW_W = PREVIEW_RIGHT - PREVIEW_LEFT;
       // centred where it always was - moving towards the middle of the free room as the line gets shorter
-      previewCentre = PREVIEW_CENTRE + ((PREVIEW_LEFT + PREVIEW_RIGHT) / 2 - PREVIEW_CENTRE) * straight;
+      previewCentre = PREVIEW_CENTRE + ((PREVIEW_LEFT + PREVIEW_RIGHT) / 2 - PREVIEW_CENTRE) * (shorter ? 1 : straight);   // (phone: the middle of its room)
 
       const rows = innerHeight / CELL;   // how many cells fit in the height
       // phones: SOUND / MUTE and EN / DE sit in the bottom corners - keep at least PHONE_TOGGLES px free for them
