@@ -151,7 +151,10 @@
   <script>
     const GRID_COLUMNS = 30; // the screen is 30 grid cells wide
     const PHONE_COLUMNS = 16; // ... on a phone only 16, so the boxes don't get tiny (see PHONE below)
-    const isPhone = () => innerWidth <= STRAIGHT_AT;
+    // PHONE_LAYOUT: false = phones and slim screens get the same L as a wide screen (just smaller).
+    //               true  = phones get their own straight line (see PHONE below) and slim screens a straighter L
+    const PHONE_LAYOUT = false;
+    const isPhone = () => PHONE_LAYOUT && innerWidth <= STRAIGHT_AT;
     const columns = () => (isPhone() ? PHONE_COLUMNS : GRID_COLUMNS);
     let CELL = innerWidth / GRID_COLUMNS;   // worked out again in buildPath()
 
@@ -183,6 +186,7 @@
     const L_TOP = 2;     // row where the upright line starts
     const L_MIN_HEIGHT = 12; // shortest the upright line gets, in cells (a normal desktop screen)
     const L_BOTTOM_GAP = 3;  // rows left free below the bottom line (towards the screen's bottom edge)
+    const PHONE_TOGGLES = 60; // phones: px kept free below the L at least (SOUND / MUTE and EN / DE sit there)
     const L_WIDTH = 12;  // length of the bottom line, in cells (on a wide screen - see STRAIGHT below)
     const L_GAP = 2;     // distance from one box to the next, in cells (2 = one empty cell between)
 
@@ -246,7 +250,7 @@
       CELL = innerWidth / columns();
       if (isPhone()) return buildPhonePath();
       // how straight: 0 = the full L (wide screen) ... 1 = a straight line down (phone)
-      const straight = Math.max(0, Math.min(1, (STRAIGHT_FROM - innerWidth) / (STRAIGHT_FROM - STRAIGHT_AT)));
+      const straight = PHONE_LAYOUT ? Math.max(0, Math.min(1, (STRAIGHT_FROM - innerWidth) / (STRAIGHT_FROM - STRAIGHT_AT))) : 0;
       const width = Math.round((L_WIDTH * (1 - straight)) / L_GAP) * L_GAP;   // bottom line, a multiple of L_GAP
       lRight = L_LEFT + width;
       PREVIEW_LEFT = lRight + 1 + PREVIEW_GAP;
@@ -255,7 +259,9 @@
       previewCentre = PREVIEW_CENTRE + ((PREVIEW_LEFT + PREVIEW_RIGHT) / 2 - PREVIEW_CENTRE) * straight;
 
       const rows = innerHeight / CELL;   // how many cells fit in the height
-      const room = Math.floor(rows) - L_BOTTOM_GAP - L_TOP;      // longest the upright line can be
+      // phones: SOUND / MUTE and EN / DE sit in the bottom corners - keep at least PHONE_TOGGLES px free for them
+      const bottomGap = innerWidth <= STRAIGHT_AT ? Math.max(L_BOTTOM_GAP, Math.ceil(PHONE_TOGGLES / CELL)) : L_BOTTOM_GAP;
+      const room = Math.floor(rows) - bottomGap - L_TOP;         // longest the upright line can be
       L_HEIGHT = Math.max(L_MIN_HEIGHT, room - (room % L_GAP));  // a multiple of L_GAP, so the corner gets a box
       const lBottom = L_TOP + L_HEIGHT;
       const BASELINE = lBottom + 1; // the line the bottom row, the preview and the end stand on
