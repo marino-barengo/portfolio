@@ -882,6 +882,45 @@ html{
 .doll.dragging img{
     cursor: grabbing;
 }
+/* PEEK (every page except ABOUT, js/doll.js "PEEK"): after a quiet while the doll peeks into the screen.
+   A layer over the screen that doesn't block anything; the doll leans in / comes up and pulls back */
+.doll-peek{
+    position: fixed;
+    inset: 0;
+    z-index: 9;                  /* above the pictures and the text, below the nav */
+    overflow: hidden;            /* whatever is outside the screen is cut off (no scrollbars) */
+    pointer-events: none;
+}
+.doll-peek .figure{
+    position: absolute;
+    transform-origin: 50% 100%;  /* leans / tilts around its feet */
+    transition: transform 0.9s cubic-bezier(0.25, 0.9, 0.35, 1);   /* comes in slowly, carefully */
+    will-change: transform;
+}
+.doll-peek .figure.leaving{
+    transition: transform 0.9s cubic-bezier(0.55, 0, 0.75, 0.3);   /* pulls back calmly */
+}
+.doll-peek .figure.ducking{
+    transition: transform 0.35s cubic-bezier(0.6, 0, 1, 0.5);      /* caught: away, fast */
+}
+.doll-peek img{
+    position: absolute;
+    max-width: none;
+    pointer-events: auto;        /* only the doll itself can be clicked (-> ABOUT), not the empty space around it */
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+/* the head looks around a little while it peeks */
+.doll-peek .head{
+    transform-origin: 55% 80%;   /* around the neck */
+    animation: peek-look 2.6s ease-in-out infinite;
+}
+@keyframes peek-look{
+    0%, 100% { transform: rotate(0deg); }
+    30%      { transform: rotate(-7deg); }
+    65%      { transform: rotate(6deg); }
+}
 /* HOME: the doll inside a gallery frame - it can't be grabbed there, a click goes to the frame */
 .doll.framed{
     z-index: auto;

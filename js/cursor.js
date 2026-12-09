@@ -16,6 +16,7 @@
     '.scrollbar',                  // the drawn scrollbar
     '.size-control',
     '.doll img',                   // the ragdoll on about
+    '.doll-peek img',              // the doll peeking in (-> ABOUT)
   ].join(',');
 
   const square = document.createElement('div');

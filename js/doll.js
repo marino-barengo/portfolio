@@ -67,7 +67,32 @@ const DOLL = {
   FIDGET_WAIT: [1.5, 4],  // ... seconds of the bored face between two of them (shortest, longest)
   FIDGET_SHOW: [0.5, 1.4], // ... seconds each other face stays (shortest, longest)
   FACE_HOLD: 0.3,     // seconds a face stays at least (so it doesn't flicker)
+  // PEEK (every page except ABOUT): when nobody touches anything for a while, the doll peeks into the screen
+  PEEK: true,         // false = it never peeks
+  PEEK_AFTER: 15,     // seconds without any mouse, scroll, key or touch before it peeks
+  PEEK_STAY: [2.5, 4.5], // seconds it looks (shortest, longest), then it pulls back
+  PEEK_HEIGHT: 0.55,  // how tall the whole doll is: share of the screen's height (max MAX_HEIGHT x 1.4)
+  PEEK_LEAN: 24,      // degrees it leans in from the side
+  PEEK_OUT: 0.25,     // ... standing this far outside the edge (share of its width - higher = less of it shows)
+  PEEK_SHOW: 0.42,    // from the bottom: share of its height that comes into the screen (head and shoulders)
 };
+
+// THE PICTURES, from back to front:
+//   box = its place in the photo [x, y, width, height] | from, to = the two points it lies between
+//   a, b = where these two points are in the photo (the parts are pushed together a little,
+//          so no gap opens at the joints) | clip = cut off loose specks (top right bottom left)
+const DOLL_PARTS = [
+  { file: 'lowerleftleg',  box: [311, 886, 90, 235],  from: 'kneeL', to: 'footL', a: [353, 908], b: [355, 1094] },
+  { file: 'lowerrightleg', box: [421, 882, 90, 237],  from: 'kneeR', to: 'footR', a: [467, 906], b: [468, 1094] },
+  { file: 'upperleftleg',  box: [308, 640, 107, 260], from: 'hipL', to: 'kneeL', a: [362, 674], b: [353, 888] },
+  { file: 'upperrightleg', box: [398, 629, 113, 282], from: 'hipR', to: 'kneeR', a: [455, 674], b: [467, 886] },
+  { file: 'torso',         box: [207, 383, 379, 322], from: 'neck', to: 'hips', a: [408, 400], b: [408, 650], clip: '0 23% 0 29%' },
+  { file: 'lowerleftarm',  box: [167, 572, 130, 184], from: 'elbowL', to: 'handL', a: [272, 592], b: [207, 742] },
+  { file: 'lowerrightarm', box: [505, 565, 120, 202], from: 'elbowR', to: 'handR', a: [527, 588], b: [592, 747] },
+  { file: 'upperleftarm',  box: [209, 420, 128, 268], from: 'shoulderL', to: 'elbowL', a: [312, 440], b: [272, 577], clip: '0 0 31% 0' },
+  { file: 'upperrightarm', box: [473, 421, 77, 177],  from: 'shoulderR', to: 'elbowR', a: [492, 440], b: [527, 572] },
+  { file: 'head',          box: [330, 249, 140, 185], from: 'neck', to: 'head', a: [408, 398], b: [403, 320] },
+];
 
 function makeDoll(framed = false) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,22 +129,7 @@ function makeDoll(framed = false) {
   ];
   const TORSO = ['neck', 'shoulderL', 'shoulderR', 'hipL', 'hipR'];
 
-  // THE PICTURES, from back to front:
-  //   box = its place in the photo [x, y, width, height] | from, to = the two points it lies between
-  //   a, b = where these two points are in the photo (the parts are pushed together a little,
-  //          so no gap opens at the joints) | clip = cut off loose specks (top right bottom left)
-  const PARTS = [
-    { file: 'lowerleftleg',  box: [311, 886, 90, 235],  from: 'kneeL', to: 'footL', a: [353, 908], b: [355, 1094] },
-    { file: 'lowerrightleg', box: [421, 882, 90, 237],  from: 'kneeR', to: 'footR', a: [467, 906], b: [468, 1094] },
-    { file: 'upperleftleg',  box: [308, 640, 107, 260], from: 'hipL', to: 'kneeL', a: [362, 674], b: [353, 888] },
-    { file: 'upperrightleg', box: [398, 629, 113, 282], from: 'hipR', to: 'kneeR', a: [455, 674], b: [467, 886] },
-    { file: 'torso',         box: [207, 383, 379, 322], from: 'neck', to: 'hips', a: [408, 400], b: [408, 650], clip: '0 23% 0 29%' },
-    { file: 'lowerleftarm',  box: [167, 572, 130, 184], from: 'elbowL', to: 'handL', a: [272, 592], b: [207, 742] },
-    { file: 'lowerrightarm', box: [505, 565, 120, 202], from: 'elbowR', to: 'handR', a: [527, 588], b: [592, 747] },
-    { file: 'upperleftarm',  box: [209, 420, 128, 268], from: 'shoulderL', to: 'elbowL', a: [312, 440], b: [272, 577], clip: '0 0 31% 0' },
-    { file: 'upperrightarm', box: [473, 421, 77, 177],  from: 'shoulderR', to: 'elbowR', a: [492, 440], b: [527, 572] },
-    { file: 'head',          box: [330, 249, 140, 185], from: 'neck', to: 'head', a: [408, 398], b: [403, 320] },
-  ];
+  const PARTS = DOLL_PARTS;   // (the list is above makeDoll - the PEEK uses it too)
 
   const layer = document.createElement('div');
   layer.className = framed ? 'doll framed' : 'doll';
@@ -687,5 +697,112 @@ function makeDoll(framed = false) {
   else addEventListener('load', room);
   // EN / DE changes the length of the text (and dispatches "resize", js/lang.js)
 }
+// ABOUT: the doll lives on the page. HOME (window.DOLL_FRAME): it lives in a gallery frame (index.html starts it).
+const ON_ABOUT = /(^|\/)about\.html$/.test(location.pathname);
 if (window.DOLL_FRAME) window.makeDoll = makeDoll;
-else makeDoll();
+else if (ON_ABOUT) makeDoll();
+
+// ---------- PEEK (every page except ABOUT) ----------
+// Nobody moves the mouse, scrolls, types or touches the screen for PEEK_AFTER seconds:
+// the doll peeks into the screen to check on you - it leans in from the left or right edge,
+// or comes up a little from the bottom. It looks for a moment and pulls back again.
+// Scroll, type or touch somewhere else while it's there and it ducks away quickly - caught.
+// (Moving the mouse doesn't scare it, so you can reach it; while the pointer is on it, it stays.)
+// A click on it opens ABOUT. It's only a picture (no physics, can't be grabbed). css: "PEEK" in style.css
+if (!ON_ABOUT && DOLL.PEEK && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // the whole doll as one picture: every part where it is in the photo
+  const X0 = 167, Y0 = 249, FIG_W = 625 - X0, FIG_H = 1121 - Y0;   // the doll's outline in the photo (units)
+  const between = ([lo, hi]) => lo + Math.random() * (hi - lo);
+  let peeking = null, timer = null;
+
+  function peek() {
+    const h = Math.min(DOLL.MAX_HEIGHT * 1.4, innerHeight * DOLL.PEEK_HEIGHT);
+    const s = h / FIG_H, w = FIG_W * s;
+    const el = document.createElement('div');
+    el.className = 'doll-peek';
+    el.setAttribute('aria-hidden', 'true');
+    const fig = document.createElement('div');
+    fig.className = 'figure';
+    fig.style.width = w + 'px';
+    fig.style.height = h + 'px';
+    let head = null;
+    DOLL_PARTS.forEach(({ file, box, clip }) => {
+      const img = document.createElement('img');
+      img.src = `rightdata/doll/${file === 'head' ? DOLL.FACES.NORMAL : file}.webp`;
+      img.alt = '';
+      img.draggable = false;
+      Object.assign(img.style, {
+        left: (box[0] - X0) * s + 'px', top: (box[1] - Y0) * s + 'px',
+        width: box[2] * s + 'px', height: box[3] * s + 'px',
+      });
+      if (clip) img.style.clipPath = `inset(${clip})`;
+      if (file === 'head') { head = img; img.className = 'head'; }
+      fig.appendChild(img);
+    });
+    el.appendChild(fig);
+
+    // WHERE FROM: left, right or bottom
+    const side = ['left', 'right', 'bottom'][(Math.random() * 3) | 0];
+    let hidden, shown;
+    if (side === 'bottom') {
+      const x = innerWidth * (0.2 + Math.random() * 0.6) - w / 2;     // somewhere along the bottom
+      const tilt = (Math.random() - 0.5) * 12;
+      fig.style.left = x + 'px';
+      fig.style.top = innerHeight + 'px';
+      hidden = `translateY(10px) rotate(${tilt}deg)`;
+      shown = `translateY(${-h * DOLL.PEEK_SHOW}px) rotate(${tilt}deg)`;
+    } else {
+      // stands just outside the edge (feet at the bottom), then leans in around the corner
+      const dir = side === 'right' ? 1 : -1;
+      const out = w * DOLL.PEEK_OUT;                                 // how far its feet are outside the edge
+      fig.style.left = (side === 'right' ? innerWidth + out - w / 2 : -out - w / 2) + 'px';
+      fig.style.top = innerHeight - h + 'px';
+      const flip = side === 'left' ? ' scaleX(-1)' : '';            // from the left: mirrored
+      hidden = `translateX(${dir * w * 0.3}px) rotate(0deg)${flip}`;
+      shown = `translateX(0) rotate(${-dir * DOLL.PEEK_LEAN}deg)${flip}`;
+    }
+    fig.style.transform = hidden;
+    document.body.appendChild(el);
+
+    let caughtTimer = null, faceTimer = null, done = false;
+    const away = (fast) => {
+      if (done) return;
+      done = true;
+      clearTimeout(caughtTimer); clearTimeout(faceTimer);
+      fig.classList.add(fast ? 'ducking' : 'leaving');
+      fig.style.transform = hidden;
+      setTimeout(() => { el.remove(); peeking = null; wait(); }, fast ? 450 : 1000);
+    };
+    // in: a frame later, so the movement plays
+    requestAnimationFrame(() => requestAnimationFrame(() => { fig.style.transform = shown; }));
+    const stay = between(DOLL.PEEK_STAY) * 1000;
+    faceTimer = setTimeout(() => { if (head) head.src = `rightdata/doll/${DOLL.FACES.GENTLE}.webp`; }, 900 + stay * 0.4);
+    caughtTimer = setTimeout(() => away(false), 900 + stay);
+    // the pointer is on it: it stays (and goes a moment after the pointer has left)
+    fig.addEventListener('pointerenter', () => clearTimeout(caughtTimer));
+    fig.addEventListener('pointerleave', () => { clearTimeout(caughtTimer); caughtTimer = setTimeout(() => away(false), 1500); });
+    // a click on it: ABOUT
+    fig.addEventListener('click', () => {
+      if (window.glitchSound) glitchSound.open();
+      location.href = 'about.html';
+    });
+    peeking = { away, el };
+  }
+
+  // anything happens: start counting again - and if it's peeking right now, it ducks away
+  // (not for moving the mouse, and not for touching the doll itself - so it can be clicked)
+  function wait(e) {
+    clearTimeout(timer);
+    if (peeking) {
+      if (e && (e.type === 'pointermove' || peeking.el.contains(e.target))) return;
+      return peeking.away(true);
+    }
+    timer = setTimeout(peek, DOLL.PEEK_AFTER * 1000);
+  }
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((type) =>
+    addEventListener(type, wait, { passive: true, capture: true }));
+  // preload the pictures, so it doesn't appear in pieces
+  DOLL_PARTS.forEach(({ file }) => { if (file !== 'head') new Image().src = `rightdata/doll/${file}.webp`; });
+  [DOLL.FACES.NORMAL, DOLL.FACES.GENTLE].forEach((f) => { new Image().src = `rightdata/doll/${f}.webp`; });
+  wait();
+}
