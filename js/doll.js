@@ -702,14 +702,15 @@ const ON_ABOUT = /(^|\/)about\.html$/.test(location.pathname);
 if (window.DOLL_FRAME) window.makeDoll = makeDoll;
 else if (ON_ABOUT) makeDoll();
 
-// ---------- PEEK (every page except ABOUT) ----------
+// ---------- PEEK (every page except ABOUT and HOME) ----------
 // Nobody moves the mouse, scrolls, types or touches the screen for PEEK_AFTER seconds:
 // the doll peeks into the screen to check on you - it leans in from the left or right edge,
 // or comes up a little from the bottom. It looks for a moment and pulls back again.
 // Scroll, type or touch somewhere else while it's there and it ducks away quickly - caught.
 // (Moving the mouse doesn't scare it, so you can reach it; while the pointer is on it, it stays.)
 // A click on it opens ABOUT. It's only a picture (no physics, can't be grabbed). css: "PEEK" in style.css
-if (!ON_ABOUT && DOLL.PEEK && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+(() => {   // (its own scope: its names - wait, peek ... - can't clash with the page's scripts)
+if (!ON_ABOUT && !window.DOLL_FRAME && DOLL.PEEK && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // the whole doll as one picture: every part where it is in the photo
   const X0 = 167, Y0 = 249, FIG_W = 625 - X0, FIG_H = 1121 - Y0;   // the doll's outline in the photo (units)
   const between = ([lo, hi]) => lo + Math.random() * (hi - lo);
@@ -806,3 +807,4 @@ if (!ON_ABOUT && DOLL.PEEK && !matchMedia('(prefers-reduced-motion: reduce)').ma
   [DOLL.FACES.NORMAL, DOLL.FACES.GENTLE].forEach((f) => { new Image().src = `rightdata/doll/${f}.webp`; });
   wait();
 }
+})();
